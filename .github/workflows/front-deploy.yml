@@ -7,19 +7,24 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+# 깃허브 레포지토리의 코드를 Actions 서버에 내려받음
       - name: Checkout
         uses: actions/checkout@v3
 
+# Node.js 의존성 설치 (package.json 기반)
       - name: Install deps
         run: npm install
 
+# 정적 파일 생성 (React 앱을 build or dist 폴더에 컴파일)
       - name: Build
         run: npm run build
 
+# AWS S3에 빌드된 파일을 업로드
       - name: Deploy to S3
         uses: jakejarvis/s3-sync-action@master
         with:
           args: --delete
+# S3 버킷 이름, AWS 접근 키, 리전, 업로드할 디렉토리(./dist) 지정
         env:
           AWS_S3_BUCKET: fullstack-fe-bucket
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
